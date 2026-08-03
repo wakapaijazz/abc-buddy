@@ -297,6 +297,7 @@
     }
 
     .modeButton,
+    .sizeButton,
     .soundButton,
     .choiceButton,
     .nextButton,
@@ -308,17 +309,33 @@
       transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
     }
 
-    .modeButton {
+    .modeButton,
+    .sizeButton {
       min-height: 48px;
       border: 1px solid var(--line);
       color: var(--soft);
       background: #ffffff;
     }
 
-    .modeButton.active {
+    .modeButton.active,
+    .sizeButton.active {
       border-color: var(--blue);
       color: #ffffff;
       background: var(--blue);
+    }
+
+    .sizeBar {
+      display: grid;
+      grid-template-columns: auto repeat(2, minmax(78px, 1fr));
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .sizeLabel {
+      color: var(--soft);
+      font-weight: 900;
+      white-space: nowrap;
     }
 
     .soundButton {
@@ -344,7 +361,8 @@
     .choiceButton:hover,
     .nextButton:hover,
     .resetButton:hover,
-    .modeButton:hover {
+    .modeButton:hover,
+    .sizeButton:hover {
       transform: translateY(-1px);
       box-shadow: 0 10px 18px rgba(31, 49, 83, 0.15);
     }
@@ -514,6 +532,71 @@
     .quizActions.actionRow {
       justify-content: flex-start;
       margin: 0 0 12px;
+    }
+
+    .summaryList {
+      display: none;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfdff;
+    }
+
+    .summaryList.show {
+      display: grid;
+    }
+
+    .summaryTitle {
+      margin: 0 0 2px;
+      font-size: 1.15rem;
+      font-weight: 900;
+    }
+
+    .summaryItem {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      gap: 9px;
+      align-items: start;
+      padding: 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    .summaryMark {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border-radius: 999px;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    .summaryMark.good {
+      background: var(--green);
+    }
+
+    .summaryMark.bad {
+      background: var(--red);
+    }
+
+    .summaryQuestion,
+    .summaryAnswer {
+      margin: 0;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .summaryQuestion {
+      font-weight: 900;
+    }
+
+    .summaryAnswer {
+      color: var(--soft);
+      font-weight: 800;
     }
 
     .nextButton,
@@ -706,6 +789,7 @@
 
       .choices,
       .modeBar,
+      .sizeBar,
       .wordList {
         grid-template-columns: 1fr;
       }
@@ -777,8 +861,13 @@
             <button id="upperModeButton" class="modeButton active" type="button">おおもじ</button>
             <button id="lowerModeButton" class="modeButton" type="button">こもじ</button>
           </div>
+          <div class="sizeBar" data-quiz="letter">
+            <span class="sizeLabel">もんだい</span>
+            <button class="sizeButton active" type="button" data-count="5">5もん</button>
+            <button class="sizeButton" type="button" data-count="10">10もん</button>
+          </div>
           <div class="quizTop">
-            <span id="letterCount" class="badge">1 / 10</span>
+            <span id="letterCount" class="badge">1 / 5</span>
           </div>
           <div class="questionBox">
             <div class="bigMark">?</div>
@@ -790,6 +879,7 @@
           </div>
           <div id="letterChoices" class="choices"></div>
           <p id="letterResult" class="result" aria-live="polite">おとを きいて、えらんでね。</p>
+          <div id="letterSummary" class="summaryList" hidden></div>
         </div>
 
         <aside class="sidePanel" aria-label="もじクイズのてん">
@@ -819,6 +909,11 @@
           <div class="quizTop">
             <span id="soundCount" class="badge">1 / 5</span>
           </div>
+          <div class="sizeBar" data-quiz="sound">
+            <span class="sizeLabel">もんだい</span>
+            <button class="sizeButton active" type="button" data-count="5">5もん</button>
+            <button class="sizeButton" type="button" data-count="10">10もん</button>
+          </div>
           <div class="questionBox">
             <div id="soundPicture" class="picture hidden" aria-hidden="true">🐶</div>
             <p id="soundWord" class="questionText small">おとを きいてね</p>
@@ -829,6 +924,7 @@
           </div>
           <div id="soundChoices" class="choices"></div>
           <p id="soundResult" class="result" aria-live="polite">こたえを えらんでね。</p>
+          <div id="soundSummary" class="summaryList" hidden></div>
         </div>
 
         <aside class="sidePanel" aria-label="おとクイズのてん">
@@ -858,6 +954,11 @@
           <div class="quizTop">
             <span id="jpCount" class="badge">1 / 5</span>
           </div>
+          <div class="sizeBar" data-quiz="jp">
+            <span class="sizeLabel">もんだい</span>
+            <button class="sizeButton active" type="button" data-count="5">5もん</button>
+            <button class="sizeButton" type="button" data-count="10">10もん</button>
+          </div>
           <div class="questionBox">
             <div id="jpPicture" class="picture" aria-hidden="true">🐶</div>
             <p id="jpQuestion" class="questionText">いぬ</p>
@@ -868,6 +969,7 @@
           </div>
           <div id="jpChoices" class="choices"></div>
           <p id="jpResult" class="result" aria-live="polite">えいごを えらんでね。</p>
+          <div id="jpSummary" class="summaryList" hidden></div>
         </div>
 
         <aside class="sidePanel" aria-label="にほんごクイズのてん">
@@ -908,6 +1010,11 @@
           <div class="quizTop">
             <span id="conversationCount" class="badge">1 / 5</span>
           </div>
+          <div class="sizeBar" data-quiz="conversation">
+            <span class="sizeLabel">もんだい</span>
+            <button class="sizeButton active" type="button" data-count="5">5もん</button>
+            <button class="sizeButton" type="button" data-count="10">10もん</button>
+          </div>
           <div class="questionBox">
             <div id="conversationPicture" class="picture hidden" aria-hidden="true">💬</div>
             <p id="conversationPhrase" class="questionText small">おとを きいてね</p>
@@ -918,6 +1025,7 @@
           </div>
           <div id="conversationChoices" class="choices"></div>
           <p id="conversationResult" class="result" aria-live="polite">いみを えらんでね。</p>
+          <div id="conversationSummary" class="summaryList" hidden></div>
         </div>
 
         <aside class="sidePanel" aria-label="かいわクイズのてん">
@@ -1048,7 +1156,27 @@
       { word: "seven", jp: "なな", picture: "7️⃣" },
       { word: "eight", jp: "はち", picture: "8️⃣" },
       { word: "nine", jp: "きゅう", picture: "9️⃣" },
-      { word: "ten", jp: "じゅう", picture: "🔟" }
+      { word: "ten", jp: "じゅう", picture: "🔟" },
+      { word: "door", jp: "ドア", picture: "🚪" },
+      { word: "window", jp: "まど", picture: "🪟" },
+      { word: "bag", jp: "かばん", picture: "🎒" },
+      { word: "pencil", jp: "えんぴつ", picture: "✏️" },
+      { word: "ruler", jp: "ものさし", picture: "📏" },
+      { word: "eraser", jp: "けしゴム", picture: "⬜" },
+      { word: "clock", jp: "とけい", picture: "🕒" },
+      { word: "cup", jp: "コップ", picture: "🥤" },
+      { word: "spoon", jp: "スプーン", picture: "🥄" },
+      { word: "fork", jp: "フォーク", picture: "🍴" },
+      { word: "shoes", jp: "くつ", picture: "👟" },
+      { word: "socks", jp: "くつした", picture: "🧦" },
+      { word: "shirt", jp: "シャツ", picture: "👕" },
+      { word: "pants", jp: "ズボン", picture: "👖" },
+      { word: "leaf", jp: "はっぱ", picture: "🍃" },
+      { word: "flower", jp: "おはな", picture: "🌷" },
+      { word: "cloud", jp: "くも", picture: "☁️" },
+      { word: "snow", jp: "ゆき", picture: "❄️" },
+      { word: "park", jp: "こうえん", picture: "🏞️" },
+      { word: "teacher", jp: "せんせい", picture: "🧑‍🏫" }
     ];
 
     // かいわモードでつかうデータです。
@@ -1088,12 +1216,27 @@
       { phrase: "Good job.", jp: "よくできたね", picture: "⭐" },
       { phrase: "Have a nice day.", jp: "よい いちにちを", picture: "☀️" },
       { phrase: "See you tomorrow.", jp: "また あした", picture: "📅" },
-      { phrase: "Happy birthday.", jp: "たんじょうび おめでとう", picture: "🎉" }
+      { phrase: "Happy birthday.", jp: "たんじょうび おめでとう", picture: "🎉" },
+      { phrase: "Good evening.", jp: "こんばんは", picture: "🌆" },
+      { phrase: "Welcome.", jp: "ようこそ", picture: "🙌" },
+      { phrase: "Come here, please.", jp: "こっちに きてね", picture: "👋" },
+      { phrase: "Can you say it again?", jp: "もういちど いって", picture: "🔁" },
+      { phrase: "I am hungry.", jp: "おなかが すいた", picture: "🍽️" },
+      { phrase: "I am thirsty.", jp: "のどが かわいた", picture: "🥤" },
+      { phrase: "I am sleepy.", jp: "ねむい", picture: "😴" },
+      { phrase: "I am happy.", jp: "うれしい", picture: "😄" },
+      { phrase: "I am sad.", jp: "かなしい", picture: "😢" },
+      { phrase: "I need help.", jp: "てつだって", picture: "🆘" },
+      { phrase: "Can I have this?", jp: "これを ください", picture: "🤲" },
+      { phrase: "Let's go.", jp: "いこう", picture: "🚶" },
+      { phrase: "Wait a minute.", jp: "ちょっと まって", picture: "⏳" },
+      { phrase: "Be careful.", jp: "きをつけて", picture: "⚠️" }
     ];
-    const WORD_QUIZ_COUNT = 5;
+    const DEFAULT_QUIZ_COUNT = 5;
 
     // HTMLのぶひんをとりだします。
     const tabButtons = document.querySelectorAll(".tabButton");
+    const sizeButtons = document.querySelectorAll(".sizeButton");
     const screens = document.querySelectorAll(".screen");
     const alphabetGrid = document.getElementById("alphabetGrid");
     const wordList = document.getElementById("wordList");
@@ -1105,6 +1248,7 @@
     const letterSoundButton = document.getElementById("letterSoundButton");
     const letterChoices = document.getElementById("letterChoices");
     const letterResult = document.getElementById("letterResult");
+    const letterSummary = document.getElementById("letterSummary");
     const letterNextButton = document.getElementById("letterNextButton");
     const letterResetButton = document.getElementById("letterResetButton");
     const letterScore = document.getElementById("letterScore");
@@ -1117,6 +1261,7 @@
     const soundWord = document.getElementById("soundWord");
     const soundChoices = document.getElementById("soundChoices");
     const soundResult = document.getElementById("soundResult");
+    const soundSummary = document.getElementById("soundSummary");
     const soundNextButton = document.getElementById("soundNextButton");
     const soundResetButton = document.getElementById("soundResetButton");
     const soundScore = document.getElementById("soundScore");
@@ -1129,6 +1274,7 @@
     const jpQuestion = document.getElementById("jpQuestion");
     const jpChoices = document.getElementById("jpChoices");
     const jpResult = document.getElementById("jpResult");
+    const jpSummary = document.getElementById("jpSummary");
     const jpNextButton = document.getElementById("jpNextButton");
     const jpResetButton = document.getElementById("jpResetButton");
     const jpScore = document.getElementById("jpScore");
@@ -1141,6 +1287,7 @@
     const conversationPhrase = document.getElementById("conversationPhrase");
     const conversationChoices = document.getElementById("conversationChoices");
     const conversationResult = document.getElementById("conversationResult");
+    const conversationSummary = document.getElementById("conversationSummary");
     const conversationNextButton = document.getElementById("conversationNextButton");
     const conversationResetButton = document.getElementById("conversationResetButton");
     const conversationScore = document.getElementById("conversationScore");
@@ -1151,31 +1298,46 @@
     // クイズのいまのじょうたいをしまっておきます。
     const letterState = {
       mode: "upper",
+      limit: DEFAULT_QUIZ_COUNT,
       order: [],
       index: 0,
       score: 0,
-      answered: false
+      answered: false,
+      history: []
     };
 
     const soundState = {
+      limit: DEFAULT_QUIZ_COUNT,
       order: [],
       index: 0,
       score: 0,
-      answered: false
+      answered: false,
+      history: []
     };
 
     const jpState = {
+      limit: DEFAULT_QUIZ_COUNT,
       order: [],
       index: 0,
       score: 0,
-      answered: false
+      answered: false,
+      history: []
     };
 
     const conversationState = {
+      limit: DEFAULT_QUIZ_COUNT,
       order: [],
       index: 0,
       score: 0,
-      answered: false
+      answered: false,
+      history: []
+    };
+
+    const quizStates = {
+      letter: letterState,
+      sound: soundState,
+      jp: jpState,
+      conversation: conversationState
     };
 
     let englishVoice = null;
@@ -1370,6 +1532,76 @@
       }
     }
 
+    // けっかのばしょをかくします。
+    function hideSummary(summaryElement) {
+      summaryElement.hidden = true;
+      summaryElement.classList.remove("show");
+      summaryElement.innerHTML = "";
+    }
+
+    // こたえたものを、あとで けっかにだせるようにしまいます。
+    function rememberAnswer(state, question, selected, correct, isCorrect) {
+      state.history.push({
+        question: question,
+        selected: selected,
+        correct: correct,
+        isCorrect: isCorrect
+      });
+    }
+
+    // クイズがおわったら、でたもんだいをならべます。
+    function showSummary(summaryElement, state) {
+      const rows = state.history.map(function(item, index) {
+        const mark = item.isCorrect ? "○" : "×";
+        const markClass = item.isCorrect ? "good" : "bad";
+        return `
+          <div class="summaryItem">
+            <div class="summaryMark ${markClass}">${mark}</div>
+            <div>
+              <p class="summaryQuestion">${index + 1}. ${item.question}</p>
+              <p class="summaryAnswer">えらんだ: ${item.selected}</p>
+              <p class="summaryAnswer">せいかい: ${item.correct}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      summaryElement.innerHTML = `
+        <p class="summaryTitle">けっか ${state.score} / ${state.history.length}</p>
+        ${rows}
+      `;
+      summaryElement.hidden = false;
+      summaryElement.classList.add("show");
+    }
+
+    // 5もん / 10もん のボタンをそろえます。
+    function updateSizeButtons(quizName) {
+      sizeButtons.forEach(function(button) {
+        if (button.closest(".sizeBar").dataset.quiz === quizName) {
+          button.classList.toggle("active", Number(button.dataset.count) === quizStates[quizName].limit);
+        }
+      });
+    }
+
+    // もんだいすうをかえたら、そのクイズをさいしょからにします。
+    sizeButtons.forEach(function(button) {
+      button.addEventListener("click", function() {
+        const quizName = button.closest(".sizeBar").dataset.quiz;
+        quizStates[quizName].limit = Number(button.dataset.count);
+        updateSizeButtons(quizName);
+
+        if (quizName === "letter") {
+          resetLetterQuiz();
+        } else if (quizName === "sound") {
+          resetSoundQuiz();
+        } else if (quizName === "jp") {
+          resetJpQuiz();
+        } else if (quizName === "conversation") {
+          resetConversationQuiz();
+        }
+      });
+    });
+
     // タブをおしたら、がめんをきりかえます。
     tabButtons.forEach(function(button) {
       button.addEventListener("click", function() {
@@ -1494,10 +1726,12 @@
 
     // もじクイズをさいしょからはじめます。
     function resetLetterQuiz() {
-      letterState.order = shuffle(alphabetData).slice(0, 10);
+      letterState.order = shuffle(alphabetData).slice(0, letterState.limit);
       letterState.index = 0;
       letterState.score = 0;
       letterState.answered = false;
+      letterState.history = [];
+      hideSummary(letterSummary);
       showLetterQuestion();
     }
 
@@ -1515,6 +1749,8 @@
       letterResult.textContent = "おとを きいて、えらんでね。";
       letterResult.className = "result";
       letterNextButton.disabled = true;
+      letterNextButton.textContent = letterState.index < letterState.order.length - 1 ? "つぎへ" : "けっか";
+      hideSummary(letterSummary);
       letterChoices.innerHTML = "";
 
       letters.forEach(function(letter) {
@@ -1547,7 +1783,10 @@
         }
       });
 
-      if (selectedLetter === correctLetter) {
+      const isCorrect = selectedLetter === correctLetter;
+      rememberAnswer(letterState, soundLetter + " のおと", selectedLetter, correctLetter, isCorrect);
+
+      if (isCorrect) {
         letterState.score = letterState.score + 1;
         letterResult.textContent = "あたり！ " + correctLetter + " です。";
         letterResult.classList.add("good");
@@ -1575,6 +1814,7 @@
         letterResult.textContent = "おしまい！ " + letterState.score + " / " + letterState.order.length + " できました。";
         letterResult.className = "result good";
         letterNextButton.disabled = true;
+        showSummary(letterSummary, letterState);
       }
     });
 
@@ -1596,10 +1836,12 @@
 
     // おとでことばクイズをさいしょからはじめます。
     function resetSoundQuiz() {
-      soundState.order = shuffle(wordData).slice(0, WORD_QUIZ_COUNT);
+      soundState.order = shuffle(wordData).slice(0, soundState.limit);
       soundState.index = 0;
       soundState.score = 0;
       soundState.answered = false;
+      soundState.history = [];
+      hideSummary(soundSummary);
       showSoundQuestion();
     }
 
@@ -1618,6 +1860,8 @@
       soundResult.textContent = "こたえを えらんでね。";
       soundResult.className = "result";
       soundNextButton.disabled = true;
+      soundNextButton.textContent = soundState.index < soundState.order.length - 1 ? "つぎへ" : "けっか";
+      hideSummary(soundSummary);
       soundChoices.innerHTML = "";
 
       choices.forEach(function(choice) {
@@ -1652,7 +1896,10 @@
         }
       });
 
-      if (selectedChoice === item.jp) {
+      const isCorrect = selectedChoice === item.jp;
+      rememberAnswer(soundState, item.word, selectedChoice, item.jp, isCorrect);
+
+      if (isCorrect) {
         soundState.score = soundState.score + 1;
         soundResult.textContent = "あたり！ " + item.word + " は「" + item.jp + "」です。";
         soundResult.classList.add("good");
@@ -1679,6 +1926,7 @@
         soundResult.textContent = "おしまい！ " + soundState.score + " / " + soundState.order.length + " できました。";
         soundResult.className = "result good";
         soundNextButton.disabled = true;
+        showSummary(soundSummary, soundState);
       }
     });
 
@@ -1686,10 +1934,12 @@
 
     // にほんごでことばクイズをさいしょからはじめます。
     function resetJpQuiz() {
-      jpState.order = shuffle(wordData).slice(0, WORD_QUIZ_COUNT);
+      jpState.order = shuffle(wordData).slice(0, jpState.limit);
       jpState.index = 0;
       jpState.score = 0;
       jpState.answered = false;
+      jpState.history = [];
+      hideSummary(jpSummary);
       showJpQuestion();
     }
 
@@ -1707,6 +1957,8 @@
       jpResult.textContent = "えいごを えらんでね。";
       jpResult.className = "result";
       jpNextButton.disabled = true;
+      jpNextButton.textContent = jpState.index < jpState.order.length - 1 ? "つぎへ" : "けっか";
+      hideSummary(jpSummary);
       jpChoices.innerHTML = "";
 
       choices.forEach(function(choice) {
@@ -1739,7 +1991,10 @@
         }
       });
 
-      if (selectedChoice === item.word) {
+      const isCorrect = selectedChoice === item.word;
+      rememberAnswer(jpState, item.jp, selectedChoice, item.word, isCorrect);
+
+      if (isCorrect) {
         jpState.score = jpState.score + 1;
         jpResult.textContent = "あたり！ " + item.jp + " は " + item.word + " です。";
         jpResult.classList.add("good");
@@ -1766,6 +2021,7 @@
         jpResult.textContent = "おしまい！ " + jpState.score + " / " + jpState.order.length + " できました。";
         jpResult.className = "result good";
         jpNextButton.disabled = true;
+        showSummary(jpSummary, jpState);
       }
     });
 
@@ -1773,10 +2029,12 @@
 
     // かいわクイズをさいしょからはじめます。
     function resetConversationQuiz() {
-      conversationState.order = shuffle(conversationData).slice(0, WORD_QUIZ_COUNT);
+      conversationState.order = shuffle(conversationData).slice(0, conversationState.limit);
       conversationState.index = 0;
       conversationState.score = 0;
       conversationState.answered = false;
+      conversationState.history = [];
+      hideSummary(conversationSummary);
       showConversationQuestion();
     }
 
@@ -1795,6 +2053,8 @@
       conversationResult.textContent = "いみを えらんでね。";
       conversationResult.className = "result";
       conversationNextButton.disabled = true;
+      conversationNextButton.textContent = conversationState.index < conversationState.order.length - 1 ? "つぎへ" : "けっか";
+      hideSummary(conversationSummary);
       conversationChoices.innerHTML = "";
 
       choices.forEach(function(choice) {
@@ -1829,7 +2089,10 @@
         }
       });
 
-      if (selectedChoice === item.jp) {
+      const isCorrect = selectedChoice === item.jp;
+      rememberAnswer(conversationState, item.phrase, selectedChoice, item.jp, isCorrect);
+
+      if (isCorrect) {
         conversationState.score = conversationState.score + 1;
         conversationResult.textContent = "あたり！ 「" + item.phrase + "」です。";
         conversationResult.classList.add("good");
@@ -1856,6 +2119,7 @@
         conversationResult.textContent = "おしまい！ " + conversationState.score + " / " + conversationState.order.length + " できました。";
         conversationResult.className = "result good";
         conversationNextButton.disabled = true;
+        showSummary(conversationSummary, conversationState);
       }
     });
 
@@ -1866,6 +2130,10 @@
     renderWordList();
     renderDictionary();
     renderConversationList();
+    updateSizeButtons("letter");
+    updateSizeButtons("sound");
+    updateSizeButtons("jp");
+    updateSizeButtons("conversation");
     resetLetterQuiz();
     resetSoundQuiz();
     resetJpQuiz();
